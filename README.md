@@ -10,7 +10,7 @@ This module replaces the Stylus compiler's lookup algorithm for resolving a part
 
 * Handles same directory lookups, partials with or without extensions, partials within subdirectories,
 partials with the `.styl` or `.css` in the name, partials using the `index.styl` resolution.
-* **Does not** currently support glob imports or the use of additional paths. PRs welcome.
+* **Does not** currently support glob imports. PRs welcome.
 
 *Originally built for [Dependents](https://github.com/dependents/Dependents)*
 
@@ -25,7 +25,8 @@ const { default: stylusLookup } = require('stylus-lookup');
 stylusLookup({
   dependency: 'foo',
   filename: 'path/to/file',
-  directory: 'path/to/all/files'
+  directory: 'path/to/all/files',
+  paths: ['vendor/styles', 'shared/styles']
 });
 ```
 
@@ -33,6 +34,10 @@ stylusLookup({
   * If your stylus file had `@import foo`, then `foo` would be the dependency name
 * `filename`: The file importing the dependency
 * `directory`: The location of all stylus files
+* `paths` (optional): Additional include directories, relative to the working directory or absolute.
+  As in Stylus, the importing directory takes precedence, followed by the last include path first.
+  The example above searches `shared/styles` before `vendor/styles`. Direct file matches are
+  checked across all directories before trying `index.styl`.
 
 Example:
 
@@ -61,6 +66,7 @@ stylus-lookup [options] <dependency>
 |---|---|
 | `-f, --filename <path>` | File containing the import/require |
 | `-d, --directory <path>` | Root location of all Stylus files |
+| `-I, --include <path>` | Additional include directory (repeatable, last takes precedence) |
 
 Example:
 

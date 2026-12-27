@@ -105,6 +105,46 @@ describe('stylus-lookup', () => {
     expect(actual).toBe(expected);
   });
 
+  describe('additional paths', () => {
+    const options = {
+      filename: fixtures('blueprint', 'example.styl'),
+      directory: fixtures(),
+      paths: [fixtures(), fixtures('nested')]
+    };
+
+    it('searches the last include path first without changing the supplied paths', () => {
+      const paths = Object.freeze([...options.paths]);
+      expect(lookup({ ...options, paths, dependency: 'another' })).toBe(fixtures('nested', 'another.styl'));
+    });
+
+    it('prefers files next to the importer', () => {
+      expect(lookup({ ...options, filename: fixtures('main.styl'), dependency: 'another' })).toBe(fixtures('another.styl'));
+    });
+
+    it('falls back to earlier paths and respects explicit extensions', () => {
+      expect(lookup({ ...options, dependency: 'styles2.css' })).toBe(fixtures('styles2.css'));
+    });
+
+    it('prefers a direct file in an include path over a local index', () => {
+      expect(lookup({ ...options, filename: fixtures('main.styl'), dependency: 'blueprint' }))
+        .toBe(fixtures('nested', 'blueprint.styl'));
+    });
+
+    it('finds an index.styl in an include path', () => {
+      expect(lookup({ ...options, paths: [fixtures()], dependency: 'blueprint' }))
+        .toBe(fixtures('blueprint', 'index.styl'));
+    });
+
+    it('keeps absolute imports independent of include paths', () => {
+      const dependency = fixtures('another.styl');
+      expect(lookup({ ...options, dependency })).toBe(dependency);
+    });
+
+    it('returns an empty string after exhausting all paths', () => {
+      expect(lookup({ ...options, dependency: 'missing' })).toBe('');
+    });
+  });
+
   it('returns empty string for unresolvable dependency', () => {
     const actual = lookup({
       dependency: 'nonexistent',
