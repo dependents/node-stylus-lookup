@@ -14,10 +14,16 @@ program
   .usage('[options] <path>')
   .option('-f, --filename <path>', 'file containing the dependency')
   .option('-d, --directory <path>', 'location of all stylus files')
+  .option('-I, --include <path>', 'additional include path (repeatable)', (value, paths) => [...paths, value], [])
   .showHelpAfterError()
   .parse();
 
 const dependency = program.args[0];
-const { filename, directory } = program.opts();
+const { filename, directory, include } = program.opts();
 
-console.log(lookup({ dependency, filename, directory }));
+console.log(lookup({
+  dependency,
+  filename,
+  directory,
+  paths: include
+}));
