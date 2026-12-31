@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { program } from 'commander';
-import lookup from '../index.js';
+import { lookupAll } from '../index.js';
 import pkg from '../package.json' with { type: 'json' };
 
 const { name, description, version } = pkg;
@@ -20,4 +20,4 @@ program
 const dependency = program.args[0];
 const { filename, directory } = program.opts();
 
-console.log(lookup({ dependency, filename, directory }));
+console.log(lookupAll({ dependency, filename, directory }).join('\n'));
