@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import lookup from '../index.js';
+import lookup, { lookupAll } from '../index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const fixtures = (...parts) => path.join(__dirname, 'fixtures', ...parts);
@@ -26,6 +26,41 @@ describe('stylus-lookup', () => {
       dependency: 'blueprint',
       filename: 'test/fixtures/baz.styl'
     })).toThrow(new Error('directory is not supplied'));
+  });
+
+  describe('glob imports', () => {
+    const options = { filename: fixtures('main.styl'), directory: fixtures() };
+
+    it('returns extensionless pattern matches in lexical order', () => {
+      expect(lookupAll({ ...options, dependency: '*' })).toEqual([
+        fixtures('another.styl'),
+        fixtures('main.styl'),
+        fixtures('styles.styl')
+      ]);
+    });
+
+    it('resolves recursive patterns relative to the importing file', () => {
+      expect(lookupAll({ ...options, dependency: '*/**/*.styl' })).toEqual([
+        fixtures('blueprint', 'index.styl'),
+        fixtures('nested', 'foo.styl')
+      ]);
+    });
+
+    it('resolves CSS and absolute patterns', () => {
+      expect(lookupAll({ ...options, dependency: '*.css' })).toEqual([fixtures('styles2.css')]);
+      expect(lookupAll({ ...options, dependency: fixtures('nested', 'f??.styl') }))
+        .toEqual([fixtures('nested', 'foo.styl')]);
+    });
+
+    it('keeps single lookup results as strings', () => {
+      expect(lookup({ ...options, dependency: '*.styl' })).toBe(fixtures('another.styl'));
+      expect(lookup({ ...options, dependency: 'absent/*' })).toBe('');
+    });
+
+    it('uses arrays for ordinary imports and missing patterns', () => {
+      expect(lookupAll({ ...options, dependency: 'blueprint' })).toEqual([fixtures('blueprint', 'index.styl')]);
+      expect(lookupAll({ ...options, dependency: 'absent/*' })).toEqual([]);
+    });
   });
 
   it('handles index.styl lookup', () => {
